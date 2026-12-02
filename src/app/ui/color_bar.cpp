@@ -169,24 +169,10 @@ ColorBar::ColorBar(int align)
 
   m_remapButton.setVisible(false);
 
-  m_palettePlaceholder.addChild(&m_scrollableView);
-  m_palettePlaceholder.addChild(&m_remapButton);
-  m_splitter.setId("palette_spectrum_splitter");
-  m_splitter.setPosition(80);
-  m_splitter.setExpansive(true);
-  m_splitter.addChild(&m_palettePlaceholder);
-  m_splitter.addChild(&m_selectorPlaceholder);
-
-  setColorSelector(
-    Preferences::instance().colorBar.selector());
-
   Box* buttonsBox = new HBox();
   buttonsBox->addChild(&m_buttons);
   m_buttons.setMaxSize(gfx::Size(m_buttons.maxSize().w,
                                  16*ui::guiscale()));
-
-  addChild(buttonsBox);
-  addChild(&m_splitter);
 
   HBox* fgBox = new HBox;
   HBox* bgBox = new HBox;
@@ -196,8 +182,29 @@ ColorBar::ColorBar(int align)
   fgBox->addChild(m_fgWarningIcon);
   bgBox->addChild(&m_bgColor);
   bgBox->addChild(m_bgWarningIcon);
-  addChild(fgBox);
-  addChild(bgBox);
+
+  VBox* pickerBox = new VBox();
+  pickerBox->setBorder(gfx::Border(0));
+  pickerBox->setChildSpacing(2*guiscale());
+  m_selectorPlaceholder.setExpansive(true);
+  pickerBox->addChild(&m_selectorPlaceholder);
+  pickerBox->addChild(fgBox);
+  pickerBox->addChild(bgBox);
+
+  m_palettePlaceholder.addChild(buttonsBox);
+  m_palettePlaceholder.addChild(&m_scrollableView);
+  m_palettePlaceholder.addChild(&m_remapButton);
+
+  m_splitter.setId("spectrum_palette_splitter");
+  m_splitter.setPosition(30);
+  m_splitter.setExpansive(true);
+  m_splitter.addChild(pickerBox);
+  m_splitter.addChild(&m_palettePlaceholder);
+
+  setColorSelector(
+    Preferences::instance().colorBar.selector());
+
+  addChild(&m_splitter);
 
   m_fgColor.setExpansive(true);
   m_bgColor.setExpansive(true);

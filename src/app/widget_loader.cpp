@@ -325,16 +325,20 @@ Widget* WidgetLoader::convertXmlElementToWidget(const tinyxml2::XMLElement* elem
     bool vertical = bool_attr_is_true(elem, "vertical");
     const char* by = elem->Attribute("by");
     const char* position = elem->Attribute("position");
-    Splitter::Type type = (by && strcmp(by, "pixel") == 0 ?
-                           Splitter::ByPixel:
-                           Splitter::ByPercentage);
+    Splitter::Type type = Splitter::ByPercentage;
+    if (by) {
+      if (strcmp(by, "pixel") == 0)
+        type = Splitter::ByPixel;
+      else if (strcmp(by, "pixel_end") == 0)
+        type = Splitter::ByPixelFromEnd;
+    }
 
     Splitter* splitter = new Splitter(type,
                                       horizontal ? HORIZONTAL:
                                       vertical ? VERTICAL: 0);
     if (position) {
       splitter->setPosition(strtod(position, NULL)
-        * (type == Splitter::ByPixel ? guiscale(): 1));
+        * (type != Splitter::ByPercentage ? guiscale(): 1));
     }
     widget = splitter;
   }

@@ -148,15 +148,6 @@ bool ToolBar::onProcessMessage(Message* msg)
         }
       }
 
-      toolrc = getToolGroupBounds(PreviewVisibilityIndex);
-      if (mouseMsg->position().y >= toolrc.y &&
-          mouseMsg->position().y < toolrc.y+toolrc.h) {
-        // Toggle preview visibility
-        PreviewEditorWindow* preview =
-          App::instance()->mainWindow()->getPreviewEditor();
-        bool state = preview->isPreviewEnabled();
-        preview->setPreviewEnabled(!state);
-      }
       break;
     }
 
@@ -185,12 +176,6 @@ bool ToolBar::onProcessMessage(Message* msg)
           }
           break;
         }
-      }
-
-      toolrc = getToolGroupBounds(PreviewVisibilityIndex);
-      if (mouseMsg->position().y >= toolrc.y &&
-          mouseMsg->position().y < toolrc.y+toolrc.h) {
-        new_hot_index = PreviewVisibilityIndex;
       }
 
       // hot button changed
@@ -333,25 +318,6 @@ void ToolBar::onPaint(ui::PaintEvent& ev)
         toolrc.y+toolrc.h/2-icon->height()/2);
     }
   }
-
-  // Draw button to show/hide preview
-  toolrc = getToolGroupBounds(PreviewVisibilityIndex);
-  toolrc.offset(-origin());
-  bool isHot = (m_hotIndex == PreviewVisibilityIndex ||
-    App::instance()->mainWindow()->getPreviewEditor()->isPreviewEnabled());
-  theme->drawRect(
-    g,
-    toolrc,
-    (isHot ? theme->parts.toolbuttonHot().get():
-             theme->parts.toolbuttonLast().get()),
-    (isHot ? hotFace: normalFace));
-
-  she::Surface* icon = theme->getToolIcon("minieditor");
-  if (icon) {
-    g->drawRgbaSurface(icon,
-      toolrc.x+toolrc.w/2-icon->width()/2,
-      toolrc.y+toolrc.h/2-icon->height()/2);
-  }
 }
 
 int ToolBar::getToolGroupIndex(ToolGroup* group)
@@ -419,7 +385,11 @@ void ToolBar::openPopupWindow(int group_index, ToolGroup* tool_group)
       w += bounds().w-border().width()-1;
   }
 
-  rc.x -= w;
+  bool onLeft = (manager() && bounds().x < manager()->bounds().w / 2);
+  if (onLeft)
+    rc.x = bounds().x2();
+  else
+    rc.x -= w;
   rc.w = w;
 
   // Set hotregion of popup window
@@ -519,10 +489,15 @@ void ToolBar::openTipWindow(int group_index, Tool* tool)
 
   Rect toolrc = getToolGroupBounds(group_index);
   Point arrow = (tool ? getToolPositionInGroup(group_index, tool): Point(0, 0));
-  if (tool && m_popupWindow && m_popupWindow->isVisible())
-    toolrc.x += arrow.x - m_popupWindow->bounds().w;
+  bool onLeft = (manager() && bounds().x < manager()->bounds().w / 2);
+  if (tool && m_popupWindow && m_popupWindow->isVisible()) {
+    if (onLeft)
+      toolrc.x = m_popupWindow->bounds().x + arrow.x;
+    else
+      toolrc.x += arrow.x - m_popupWindow->bounds().w;
+  }
 
-  m_tipWindow->pointAt(TOP | RIGHT, toolrc);
+  m_tipWindow->pointAt(TOP | (onLeft ? LEFT : RIGHT), toolrc);
 
   if (m_tipOpened)
     m_tipWindow->openWindow();

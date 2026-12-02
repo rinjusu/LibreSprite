@@ -133,6 +133,7 @@ Timeline::Timeline()
   , m_offset_count(0)
   , m_scroll(false)
   , m_fromTimeline(false)
+  , m_docControls(nullptr)
 {
   enableFlags(CTRL_RIGHT_CLICK);
 
@@ -902,16 +903,32 @@ void Timeline::onSizeHint(SizeHintEvent& ev)
   ev.setSizeHint(Size(32, 32));
 }
 
+void Timeline::setDocControls(ui::Widget* docControls)
+{
+  if (m_docControls == docControls)
+    return;
+  m_docControls = docControls;
+  if (m_docControls)
+    addChild(m_docControls);
+}
+
 void Timeline::onResize(ui::ResizeEvent& ev)
 {
   gfx::Rect rc = ev.bounds();
   setBoundsQuietly(rc);
 
   gfx::Size sz = m_aniControls.sizeHint();
+  int headerH = font()->height() +
+    skinTheme()->dimensions.timelineTagsAreaHeight();
   m_aniControls.setBounds(
-    gfx::Rect(rc.x, rc.y, MIN(sz.w, m_separator_x),
-      font()->height() +
-      skinTheme()->dimensions.timelineTagsAreaHeight()));
+    gfx::Rect(rc.x, rc.y, MIN(sz.w, m_separator_x), headerH));
+
+  if (m_docControls) {
+    gfx::Size docSz = m_docControls->sizeHint();
+    int minX = rc.x + m_aniControls.bounds().w + 4*guiscale();
+    int docX = MAX(minX, rc.x2() - docSz.w - 4*guiscale());
+    m_docControls->setBounds(gfx::Rect(docX, rc.y, docSz.w, headerH));
+  }
 
   updateScrollBars();
 }

@@ -77,6 +77,7 @@ namespace app {
     ~Timeline();
 
     void updateUsingEditor(Editor* editor);
+    void setDocControls(ui::Widget* docControls);
 
     Sprite* sprite() { return m_sprite; }
     Layer* getLayer() { return m_layer; }
@@ -288,6 +289,7 @@ namespace app {
     bool m_fromTimeline;
 
     AniControls m_aniControls;
+    ui::Widget* m_docControls;
 
     // Temporal data used to move the range.
     struct MoveRange {

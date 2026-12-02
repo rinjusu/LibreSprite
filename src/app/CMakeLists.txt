@@ -88,6 +88,7 @@ set(file_formats
   file/png_format.cpp
   file/qoi_format.cpp
   file/she_format.cpp
+  file/svg_format.cpp
   file/tga_format.cpp
   file/webp_format.cpp
 )

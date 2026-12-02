@@ -64,6 +64,8 @@ namespace app {
     // Used by AppEditor to update the zoom level in the status bar.
     void updateFromEditor(Editor* editor);
 
+    ui::Widget* docControls() { return m_docControls; }
+
   protected:
     void onResize(ui::ResizeEvent& ev) override;
 
@@ -82,6 +84,7 @@ namespace app {
   private:
     void onCelOpacitySliderChange();
     void newFrame();
+    void togglePreview();
     void onChangeZoom(const render::Zoom& zoom);
 
     base::tick_t m_timeout;
@@ -95,8 +98,9 @@ namespace app {
     ui::Widget* m_docControls;
     ui::Label* m_frameLabel;
     ui::Entry* m_currentFrame;        // Current frame and go to frame entry
-    ui::Button* m_newFrame;           // Button to create a new frame
+    ButtonSet* m_newFrame;            // Button to create a new frame
     ZoomEntry* m_zoomEntry;
+    ButtonSet* m_previewButton;       // Button to toggle 1:1 preview window
     doc::Document* m_doc;      // Document used to show the cel slider
 
     // Tip window

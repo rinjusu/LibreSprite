@@ -103,6 +103,9 @@ bool Splitter::onProcessMessage(Message* msg)
             case ByPixel:
               m_pos = mousePos.x - bounds().x;
               break;
+            case ByPixelFromEnd:
+              m_pos = bounds().x2() - mousePos.x;
+              break;
           }
         }
         else {
@@ -112,6 +115,9 @@ bool Splitter::onProcessMessage(Message* msg)
               break;
             case ByPixel:
               m_pos = mousePos.y - bounds().y;
+              break;
+            case ByPixelFromEnd:
+              m_pos = bounds().y2() - mousePos.y;
               break;
           }
         }
@@ -192,6 +198,9 @@ void Splitter::onResize(ResizeEvent& ev)
         break;                                                          \
       case ByPixel:                                                     \
         pos.w = int(m_pos);                                             \
+        break;                                                          \
+      case ByPixelFromEnd:                                              \
+        pos.w = MAX(0, avail - int(m_pos));                             \
         break;                                                          \
     }                                                                   \
                                                                         \
@@ -294,13 +303,13 @@ void Splitter::onLoadLayout(LoadLayoutEvent& ev)
 {
   ev.stream() >> m_pos;
   if (m_pos < 0) m_pos = 0;
-  if (m_type == ByPixel)
+  if (m_type != ByPercentage)
     m_pos *= guiscale();
 }
 
 void Splitter::onSaveLayout(SaveLayoutEvent& ev)
 {
-  double pos = (m_type == ByPixel ? m_pos / guiscale(): m_pos);
+  double pos = (m_type != ByPercentage ? m_pos / guiscale(): m_pos);
   ev.stream() << pos;
 }
 
@@ -330,6 +339,7 @@ void Splitter::limitPos()
         m_pos = MID(0, m_pos, 100);
         break;
       case ByPixel:
+      case ByPixelFromEnd:
         if (isVisible())
           m_pos = MID(0, m_pos, bounds().w);
         break;
@@ -341,6 +351,7 @@ void Splitter::limitPos()
         m_pos = MID(0, m_pos, 100);
         break;
       case ByPixel:
+      case ByPixelFromEnd:
         if (isVisible())
           m_pos = MID(0, m_pos, bounds().h);
         break;

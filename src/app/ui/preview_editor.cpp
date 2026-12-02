@@ -232,13 +232,16 @@ bool PreviewEditorWindow::onProcessMessage(ui::Message* msg)
         int width = ui::display_w()/4;
         int height = ui::display_h()/4;
         int extra = 2*theme->dimensions.miniScrollbarSize();
-        setBounds(
+        setBoundsQuietly(
           gfx::Rect(
             ui::display_w() - width - ToolBar::instance()->bounds().w - extra,
             ui::display_h() - height - StatusBar::instance()->bounds().h - extra,
             width, height));
 
         load_window_pos(this, "MiniEditor");
+        layout();
+        if (manager())
+          manager()->invalidate();
         invalidate();
       }
       break;

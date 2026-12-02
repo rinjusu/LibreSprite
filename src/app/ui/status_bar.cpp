@@ -27,6 +27,7 @@
 #include "app/ui/editor/editor.h"
 #include "app/ui/keyboard_shortcuts.h"
 #include "app/ui/main_window.h"
+#include "app/ui/preview_editor.h"
 #include "app/ui/skin/skin_style_property.h"
 #include "app/ui/skin/skin_theme.h"
 #include "app/ui/status_bar.h"
@@ -511,18 +512,44 @@ StatusBar::StatusBar()
     Box* box1 = new Box(HORIZONTAL);
     Box* box4 = new Box(HORIZONTAL);
 
+    m_docControls->setTransparent(true);
+    m_docControls->setBgColor(theme->colors.workspace());
+    m_docControls->setBorder(gfx::Border(0));
+
+    box1->setTransparent(true);
+    box1->setBgColor(theme->colors.workspace());
+    box1->setBorder(gfx::Border(0));
+    box1->setChildSpacing(4*guiscale());
+
+    box4->setTransparent(true);
+    box4->setBgColor(theme->colors.workspace());
+    box4->setBorder(gfx::Border(0));
+    box4->setChildSpacing(2*guiscale());
+
     m_frameLabel = new Label("Frame:");
     m_frameLabel->setI18N();
+    m_frameLabel->setTransparent(true);
+    m_frameLabel->setBgColor(theme->colors.workspace());
+
     m_currentFrame = new GotoFrameEntry();
-    m_newFrame = new Button("+");
-    m_newFrame->Click.connect(base::Bind<void>(&StatusBar::newFrame, this));
+    m_newFrame = new ButtonSet(1);
+    m_newFrame->addItem("+");
+    m_newFrame->setTriggerOnMouseUp(true);
+    m_newFrame->setTransparent(true);
+    m_newFrame->setBgColor(theme->colors.workspace());
+    m_newFrame->ItemChange.connect(base::Bind<void>(&StatusBar::newFrame, this));
+
     m_zoomEntry = new ZoomEntry;
     m_zoomEntry->ZoomChange.connect(&StatusBar::onChangeZoom, this);
 
-    setup_mini_look(m_currentFrame);
-    setup_mini_look(m_newFrame);
+    m_previewButton = new ButtonSet(1);
+    m_previewButton->addItem("1:1");
+    m_previewButton->setTriggerOnMouseUp(true);
+    m_previewButton->setTransparent(true);
+    m_previewButton->setBgColor(theme->colors.workspace());
+    m_previewButton->ItemChange.connect(base::Bind<void>(&StatusBar::togglePreview, this));
 
-    box1->setBorder(gfx::Border(2, 1, 2, 2)*guiscale());
+    setup_mini_look(m_currentFrame);
 
     box4->addChild(m_currentFrame);
     box4->addChild(m_newFrame);
@@ -530,6 +557,7 @@ StatusBar::StatusBar()
     box1->addChild(m_frameLabel);
     box1->addChild(box4);
     box1->addChild(m_zoomEntry);
+    box1->addChild(m_previewButton);
 
     m_docControls->addChild(box1);
   }
@@ -539,7 +567,8 @@ StatusBar::StatusBar()
   addChild(tooltipManager);
   tooltipManager->addTooltipFor(m_currentFrame, "Current Frame", BOTTOM);
   tooltipManager->addTooltipFor(m_zoomEntry, "Zoom Level", BOTTOM);
-  tooltipManager->addTooltipFor(m_newFrame, "New Frame", BOTTOM);
+  tooltipManager->addTooltipFor(m_newFrame->getItem(0), "New Frame", BOTTOM);
+  tooltipManager->addTooltipFor(m_previewButton->getItem(0), "Show/Hide Preview", BOTTOM);
 
   UIContext::instance()->addObserver(this);
   UIContext::instance()->documents().addObserver(this);
@@ -685,7 +714,8 @@ void StatusBar::showSnapToGridWarning(bool state)
 void StatusBar::onResize(ResizeEvent& ev)
 {
   Rect rc = ev.bounds();
-  m_docControls->setVisible(m_doc && rc.w > 300*ui::guiscale());
+  if (m_docControls->parent() == this)
+    m_docControls->setVisible(m_doc && rc.w > 300*ui::guiscale());
 
   HBox::onResize(ev);
 }
@@ -720,6 +750,8 @@ void StatusBar::onActiveSiteChange(const doc::Site& site)
     showSnapToGridWarning(false);
   }
   layout();
+  if (m_docControls->parent() && m_docControls->parent() != this)
+    m_docControls->parent()->layout();
 }
 
 void StatusBar::onRemoveDocument(doc::Document* doc)
@@ -738,8 +770,17 @@ void StatusBar::onPixelFormatChanged(DocumentEvent& ev)
 
 void StatusBar::newFrame()
 {
+  m_newFrame->deselectItems();
   Command* cmd = CommandsModule::instance()->getCommandByName(CommandId::NewFrame);
   UIContext::instance()->executeCommand(cmd);
+}
+
+void StatusBar::togglePreview()
+{
+  m_previewButton->deselectItems();
+  PreviewEditorWindow* preview =
+    App::instance()->mainWindow()->getPreviewEditor();
+  preview->setPreviewEnabled(!preview->isPreviewEnabled());
 }
 
 void StatusBar::onChangeZoom(const render::Zoom& zoom)

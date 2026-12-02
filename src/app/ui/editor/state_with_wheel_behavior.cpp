@@ -54,10 +54,12 @@ bool StateWithWheelBehavior::onMouseWheel(Editor* editor, MouseMessage* msg)
   else if (Preferences::instance().editor.zoomWithWheel() && !msg->preciseWheel()) {
     if (msg->ctrlPressed())
       wheelAction = WHEEL_FRAME;
-    else if (delta.x != 0 || msg->shiftPressed())
+    else if (msg->shiftPressed() || std::abs(delta.x) > std::abs(delta.y))
       wheelAction = WHEEL_HSCROLL;
-    else
+    else {
+      dz = delta.y;
       wheelAction = WHEEL_ZOOM;
+    }
   }
   // Zoom sliding two fingers
   else if (Preferences::instance().editor.zoomWithSlide() && msg->preciseWheel()) {

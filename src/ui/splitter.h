@@ -12,7 +12,7 @@ namespace ui {
 
   class Splitter : public Widget {
   public:
-    enum Type { ByPercentage, ByPixel };
+    enum Type { ByPercentage, ByPixel, ByPixelFromEnd };
 
     Splitter(Type type, int align);
 

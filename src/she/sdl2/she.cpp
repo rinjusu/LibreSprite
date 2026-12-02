@@ -935,10 +935,35 @@ namespace she {
           continue;  // fingers come as pointer events instead (onTouchPointer)
 #endif
 
-        case SDL_MOUSEWHEEL:
+        case SDL_MOUSEWHEEL: {
+          static float accumX = 0.0f;
+          static float accumY = 0.0f;
+#if SDL_VERSION_ATLEAST(2, 0, 18)
+          float wx = sdlEvent.wheel.preciseX;
+          float wy = sdlEvent.wheel.preciseY;
+#else
+          float wx = static_cast<float>(sdlEvent.wheel.x);
+          float wy = static_cast<float>(sdlEvent.wheel.y);
+#endif
+          if (sdlEvent.wheel.direction == SDL_MOUSEWHEEL_FLIPPED) {
+            wx = -wx;
+            wy = -wy;
+          }
+          // Reset residual accumulator when scroll direction reverses.
+          if ((wx > 0 && accumX < 0) || (wx < 0 && accumX > 0)) accumX = 0.0f;
+          if ((wy > 0 && accumY < 0) || (wy < 0 && accumY > 0)) accumY = 0.0f;
+          accumX += wx;
+          accumY += wy;
+          int dx = static_cast<int>(accumX);
+          int dy = static_cast<int>(accumY);
+          accumX -= dx;
+          accumY -= dy;
+          if (dx == 0 && dy == 0)
+            continue;
+
           event.setType(Event::MouseWheel);
           event.setModifiers(getSheModifiers());
-          event.setWheelDelta({-sdlEvent.wheel.x, -sdlEvent.wheel.y});
+          event.setWheelDelta({-dx, -dy});
           int x, y;
           SDL_GetMouseState(&x, &y);
           event.setPosition({
@@ -946,6 +971,24 @@ namespace she {
               y / unique_display->scale()
             });
           return;
+        }
+
+        case SDL_MULTIGESTURE: {
+          if (sdlEvent.mgesture.numFingers == 2 &&
+              std::abs(sdlEvent.mgesture.dDist) > 1e-4f) {
+            int x, y;
+            SDL_GetMouseState(&x, &y);
+            event.setType(Event::TouchMagnify);
+            event.setModifiers(getSheModifiers());
+            event.setMagnification(sdlEvent.mgesture.dDist * 4.0);
+            event.setPosition({
+                x / unique_display->scale(),
+                y / unique_display->scale()
+              });
+            return;
+          }
+          continue;
+        }
 
         case SDL_MOUSEBUTTONUP:
         case SDL_MOUSEBUTTONDOWN: {

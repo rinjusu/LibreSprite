@@ -111,6 +111,12 @@ MainWindow::MainWindow()
   workspacePlaceholder()->addChild(m_workspace);
   timelinePlaceholder()->addChild(m_timeline);
 
+  // Move document controls (frame, +, zoom, 1:1 preview) next to playback controls in the timeline.
+  if (auto* docControls = m_statusBar->docControls()) {
+    m_statusBar->removeChild(docControls);
+    m_timeline->setDocControls(docControls);
+  }
+
   // Default splitter positions
   colorBarSplitter()->setPosition(m_colorBar->sizeHint().w);
   timelineSplitter()->setPosition(75);
