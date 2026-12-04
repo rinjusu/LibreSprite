@@ -9,6 +9,8 @@
 #include "gfx/color.h"
 #include "ui/base.h"
 
+#include <unordered_map>
+
 namespace she {
   class Font;
 }
@@ -31,6 +33,7 @@ namespace ui {
 
     void resetFontAllWidgets();
     void reinitThemeForAllWidgets();
+    void remapBgColorAllWidgets(const std::unordered_map<gfx::Color, gfx::Color>& colorMap);
 
   } // namespace details
 

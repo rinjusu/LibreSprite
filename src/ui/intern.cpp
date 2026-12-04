@@ -14,6 +14,7 @@
 #include "ui/window.h"
 
 #include <list>
+#include <unordered_map>
 
 namespace ui {
 namespace details {
@@ -46,6 +47,21 @@ void resetFontAllWidgets()
 {
   for (auto widget : *widgets)
     widget->resetFont();
+}
+
+void remapBgColorAllWidgets(const std::unordered_map<gfx::Color, gfx::Color>& colorMap)
+{
+  if (!widgets || colorMap.empty())
+    return;
+
+  for (auto widget : *widgets) {
+    gfx::Color bg = widget->bgColor();
+    if (bg == gfx::ColorNone)
+      continue;
+    auto it = colorMap.find(bg);
+    if (it != colorMap.end())
+      widget->setBgColor(it->second);
+  }
 }
 
 void reinitThemeForAllWidgets()

@@ -3,8 +3,10 @@
   <window id="export_file" text="Export File">
     <grid columns="4">
       <label text="Output File:" />
-      <entry id="filename" maxsize="512" expansive="true" cell_hspan="2" />
-      <button id="browse_button" text="..." minwidth="24" />
+      <hbox cell_hspan="3" expansive="true">
+        <entry id="filename" maxsize="512" expansive="true" />
+        <button id="browse_button" text="..." minwidth="24" />
+      </hbox>
 
       <label text="Format:" />
       <combobox id="format" />

@@ -191,7 +191,6 @@ ColorBar::ColorBar(int align)
   pickerBox->addChild(fgBox);
   pickerBox->addChild(bgBox);
 
-  m_palettePlaceholder.addChild(buttonsBox);
   m_palettePlaceholder.addChild(&m_scrollableView);
   m_palettePlaceholder.addChild(&m_remapButton);
 
@@ -204,6 +203,7 @@ ColorBar::ColorBar(int align)
   setColorSelector(
     Preferences::instance().colorBar.selector());
 
+  addChild(buttonsBox);
   addChild(&m_splitter);
 
   m_fgColor.setExpansive(true);

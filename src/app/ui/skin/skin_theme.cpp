@@ -209,6 +209,15 @@ void SkinTheme::onRegenerate()
 {
   Preferences& pref = Preferences::instance();
 
+  bool hadColors = !m_colors_by_id.empty();
+  gfx::Color oldWorkspace = hadColors ? colors.workspace() : gfx::ColorNone;
+  gfx::Color oldWindowFace = hadColors ? colors.windowFace() : gfx::ColorNone;
+  gfx::Color oldTooltipFace = hadColors ? colors.tooltipFace() : gfx::ColorNone;
+  gfx::Color oldStatusBarFace = hadColors ? colors.statusBarFace() : gfx::ColorNone;
+  gfx::Color oldTabActiveFace = hadColors ? colors.tabActiveFace() : gfx::ColorNone;
+  gfx::Color oldMenuitemNormalFace = hadColors ? colors.menuitemNormalFace() : gfx::ColorNone;
+  gfx::Color oldEditorFace = hadColors ? colors.editorFace() : gfx::ColorNone;
+
   // First we load the skin from default theme, which is more proper
   // to have every single needed skin part/color/dimension.
   // Then we load the selected theme to redefine default theme parts.
@@ -224,6 +233,18 @@ void SkinTheme::onRegenerate()
   } else {
     loadSheet(pref.theme.selected.defaultValue());
     loadXml(pref.theme.selected.defaultValue());
+  }
+
+  if (hadColors) {
+    std::unordered_map<gfx::Color, gfx::Color> colorMap;
+    colorMap[oldEditorFace] = colors.editorFace();
+    colorMap[oldMenuitemNormalFace] = colors.menuitemNormalFace();
+    colorMap[oldTooltipFace] = colors.tooltipFace();
+    colorMap[oldStatusBarFace] = colors.statusBarFace();
+    colorMap[oldTabActiveFace] = colors.tabActiveFace();
+    colorMap[oldWindowFace] = colors.windowFace();
+    colorMap[oldWorkspace] = colors.workspace();
+    ui::details::remapBgColorAllWidgets(colorMap);
   }
 }
 

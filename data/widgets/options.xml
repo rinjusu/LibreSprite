@@ -154,6 +154,8 @@
             <label text="Colors:" />
             <box horizontal="true" id="checked_bg_color1_box" />
             <box horizontal="true" id="checked_bg_color2_box" />
+            <button id="checked_bg_light" text="Light" />
+            <button id="checked_bg_dark" text="Dark" />
           </hbox>
 
 	  <hbox>

@@ -216,6 +216,8 @@ public:
     // Checked background colors
     checkedBgColor1Box()->addChild(m_checked_bg_color1);
     checkedBgColor2Box()->addChild(m_checked_bg_color2);
+    checkedBgLight()->Click.connect(base::Bind<void>(&OptionsWindow::onCheckedBgLight, this));
+    checkedBgDark()->Click.connect(base::Bind<void>(&OptionsWindow::onCheckedBgDark, this));
 
     // Reset button
     reset()->Click.connect(base::Bind<void>(&OptionsWindow::onReset, this));
@@ -410,6 +412,16 @@ private:
     m_checked_bg_color2->setColor(m_curPref->bg.color2());
   }
 
+  void onCheckedBgLight() {
+    m_checked_bg_color1->setColor(app::Color::fromRgb(128, 128, 128));
+    m_checked_bg_color2->setColor(app::Color::fromRgb(192, 192, 192));
+  }
+
+  void onCheckedBgDark() {
+    m_checked_bg_color1->setColor(app::Color::fromRgb(45, 45, 45));
+    m_checked_bg_color2->setColor(app::Color::fromRgb(63, 63, 63));
+  }
+
   void onReset() {
     // Reset global preferences (use default values specified in pref.xml)
     if (m_curPref == &m_globPref) {
@@ -499,10 +511,8 @@ private:
     if (item &&
         item->themeName() != m_pref.theme.selected()) {
       m_pref.theme.selected(item->themeName());
-
-      ui::Alert::show(PACKAGE
-                      "<<You must restart the program to see the selected theme"
-                      "||&OK");
+      ui::CurrentTheme::get()->regenerate();
+      app_refresh_screen();
     }
   }
 
