@@ -1,4 +1,5 @@
-Copyright 2022 The Noto Project Authors (https://github.com/notofonts)
+Copyright (c) 2026, RinJuSu., with Reserved Font Name Ririgitriz. (font.ttf)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts) (font-ar.ttf, font-jp.ttf, font-kr.ttf, font-zh.ttf)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

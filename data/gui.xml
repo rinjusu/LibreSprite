@@ -13,6 +13,7 @@
       <key command="SaveFile" shortcut="Ctrl+S" mac="Cmd+S" />
       <key command="SaveFileAs" shortcut="Ctrl+Shift+S" mac="Cmd+Shift+S" />
       <key command="SaveFileCopyAs" shortcut="Ctrl+Alt+Shift+S" mac="Cmd+Alt+Shift+S" />
+      <key command="ExportFile" shortcut="Ctrl+Alt+Shift+E" mac="Cmd+Alt+Shift+E" />
       <key command="CloseFile" shortcut="Ctrl+W" mac="Cmd+W" />
       <key command="CloseAllFiles" shortcut="Ctrl+Shift+W" mac="Cmd+Shift+W" />
       <key command="ImportSpriteSheet" shortcut="Ctrl+Alt+I" mac="Cmd+Alt+I" />
@@ -519,7 +520,8 @@
         <separator />
         <item command="SaveFile" text="&amp;Save" />
         <item command="SaveFileAs" text="Save &amp;As..." />
-        <item command="SaveFileCopyAs" text="E&amp;xport..." />
+        <item command="SaveFileCopyAs" text="Save &amp;Copy As..." />
+        <item command="ExportFile" text="E&amp;xport File..." />
         <item command="Share" text="Share..." />
         <item command="CloseFile" text="&amp;Close" />
         <item command="CloseAllFiles" text="Close All" />
